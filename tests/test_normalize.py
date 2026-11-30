@@ -1,0 +1,21 @@
+from uzlex.normalize import retrieval_key
+
+
+def test_scripts_converge():
+    assert (retrieval_key("Ўзбекистон Республикаси")
+            == retrieval_key("Oʻzbekiston Respublikasi") == "ozbekiston respublikasi")
+
+
+def test_ye_rule():
+    assert retrieval_key("Ер") == "yer"
+    assert retrieval_key("Президент") == "prezident"
+
+
+def test_special_letters():
+    assert retrieval_key("қонун ҳукумат шаҳар чорак юрист ёш") == \
+        "qonun hukumat shahar chorak yurist yosh"
+
+
+def test_apostrophe_variants_and_case():
+    assert retrieval_key("oʻ o' o‘ gʻ") == "o o o g"
+    assert retrieval_key("UChUN") == "uchun"
