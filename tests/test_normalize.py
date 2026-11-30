@@ -26,3 +26,8 @@ def test_loanword_rules():
     assert retrieval_key("Октябр") == "oktabr"
     assert retrieval_key("бюджети") == "budjeti"
     assert retrieval_key("коррупция акциядорлик") == "korrupsiya aksiyadorlik"
+
+
+def test_ts_after_vowel():
+    assert retrieval_key("конституция ратификация инвестиция") == \
+        "konstitutsiya ratifikatsiya investitsiya"
