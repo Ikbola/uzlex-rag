@@ -1,0 +1,37 @@
+bucket,question,group_rank,exact_chunk_rank,answer_rank
+A,Suv xo'jaligi vazirligi suvdan foydalanish hisobotlarini elektron yuritish bo'yicha yo'riqnomani qaysi sanagacha ishlab chiqib tasdiqlashi kerak edi?,1.0,1.0,1.0
+A,"Imlo qoidalariga ko'ra, yonma-yon kelgan ikkita qisqartma qo'shib yoziladimi yoki ajratib?",1.0,2.0,1.0
+A,LBH ikki vazirlik tomonidan necha ish kunida baholanadi?,1.0,,
+A,Doktorlik dissertatsiyasi avtoreferatiga ilova qilinadigan qisqacha mazmun necha sahifadan oshmasligi kerak?,2.0,3.0,1.0
+A,Sertifikatlashtirishdan o'ta olmagan mutaxassis necha kun ichida qayta imtihon topshirishi mumkin va buning uchun haq to'lanadimi?,1.0,1.0,1.0
+A,Uy almashtirish shartnomasi qaysi paytdan boshlab kuchga kiradi?,2.0,2.0,1.0
+A,Davlat xavfsizlik xizmati akademiyasiga kunduzgi bakalavriatga qabul qilish tartibi haqidagi nizom qaysi sanadan kuchga kirgan?,1.0,2.0,2.0
+A,Referendumda OAV vakiliga beriladigan akkreditatsiya guvohnomasining o'lchami qancha bo'lishi kerak?,1.0,5.0,4.0
+A,"Qashqadaryo viloyatida 2022-yilda ichimlik suv tarmoqlari qurilishini yakunlab, obyektlarni foydalanishga topshirish qaysi sanagacha rejalashtirilgan?",1.0,1.0,1.0
+A,Uchtepa tumanidagi Degrez mahallasi chegarasi qaysi ko'chalar kesishgan joydan boshlanadi?,1.0,1.0,1.0
+B,Vazirlar Mahkamasi apparati bo'linmasi litsenziya blankasini olish uchun kimga yozma ariza beradi?,1.0,1.0,1.0
+B,Yoshlar uchun ssuda ajratilganda mablag' arizachining bank kartasiga o'tkazilishi uchun necha ish kuni muddat nazarda tutilgan?,1.0,1.0,1.0
+B,Pudratchilar reytingini yuritish haqidagi qarorda Qurilish vazirligi nomi qaysi vazirlik nomiga almashtirilgan?,1.0,1.0,1.0
+B,Buxoro shahrida chekka joylardagi yolg'iz keksalar va nogironlarni chuqur tibbiy ko'rikdan o'tkazish dasturida necha kishini qamrab olish ko'zda tutilgan?,1.0,1.0,1.0
+B,Sirdaryo viloyatida mahalla ko'chalarining necha foizida videokuzatuv kameralari o'rnatilgan?,1.0,1.0,1.0
+B,Favqulodda vaziyatdan jabrlanganlarning yo'qolgan notarial hujjat dublikatlarini olishda qo'shimcha harakatlar uchun haq undiriladimi?,1.0,4.0,1.0
+B,"Ota-onasiz qolgan bolaga ijtimoiy yordamni to'xtatish holatlari aniqlansa, Inson markazlari necha kun ichida dalolatnoma tuzadi?",1.0,1.0,1.0
+B,Zomin-farm erkin iqtisodiy zonasi direksiyasi kimga hisobot beradi?,1.0,10.0,10.0
+B,Mikrokreditlar nizomiga Markaziy bank va Moliya vazirligi 2018-yil avgustda kiritgan o'zgartirishlar qaysi ro'yxat raqami bilan qayd etilgan?,1.0,1.0,1.0
+B,Qishloq va suv xo'jaligi vazirligining 1999-yilda tasdiqlangan mexanizatorlarni moddiy rag'batlantirish tartibi hozir kuchdami?,2.0,2.0,1.0
+B,Tiklanish va taraqqiyot jamg'armasining 50 million dollarlik krediti necha yilga berilgan va imtiyozli davri qancha?,,,32.0
+A,2022-yil yozida yirik suv omborlaridan suvni qo'yib yuborish qaysi rahbarlarning talabnomalariga muvofiq amalga oshirilishi kerak?,1.0,1.0,1.0
+A,Chilonzor tumanidagi veterinariya universiteti filialining 700 o'quvchi sig'imli asosiy binosi ta'mirlanishi qaysi Prezident qarori asosida amalga oshiriladi?,1.0,1.0,1.0
+B,Fuqarolar Pensiya jamg'armasiga qancha foiz miqdorida majburiy badal to'laydi?,9.0,,9.0
+C,"Агар фермер хўжалиги 1997 йилдан кейин рўйхатдан ўтган бўлса, унга харид квотаси белгилашда пахта ва дон ҳажми қайси муддат учун ҳисобга олинади?",1.0,1.0,1.0
+C,"Судьяларга, прокуратура ва давлат солиқ хизмати ходимларига тўланадиган уй-жой ижараси компенсацияси қайси ҳолларда тўхтатилади?",1.0,1.0,1.0
+C,Ахмадканда коллекторини тизимли таъмирлаш қайси маблағлар ҳисобидан молиялаштирилади?,1.0,1.0,1.0
+C,Давлат чегарасидаги ўтказиш пунктини ташкил этиш бўйича ташаббус билан ким чиқиши мумкин?,1.0,15.0,15.0
+C,Қурилиши тугалланмаган уй-жой бўйича буюртмадан воз кечган шахсга унинг ўз маблағлари қандай ҳисобга қайтарилади?,7.0,10.0,8.0
+C,"Давлат кўчмас мулки савдога қўйилганда, савдолар бошланишидан камида қанча вақт олдин эълон бериш керак?",7.0,37.0,14.0
+C,Ҳарбий асирларни ўз юртига қайтариш учун асир сақланган давлат чегарасидан ташқаридаги харажатларни қайси давлат тўлайди?,1.0,12.0,12.0
+C,Монополияга қарши кураш қўмитаси жамғармасига тушадиган маблағлар солиққа тортиладими?,1.0,1.0,1.0
+C,Ўзметкомбинат акциядорлик жамияти акцияларини оммавий жойлаштиришга тайёргарлик чоралари қайси ойда бошланиши режалаштирилган?,1.0,1.0,1.0
+C,Креатив соҳалар кластерини барпо этиш учун хусусий инвестор иштирокида қанча қийматдаги лойиҳа амалга оширилиши кўзда тутилган?,1.0,1.0,1.0
+C,"Биоорганик кимё институтининг мулкини инвентаризациядан ўтказиб, таклифлар киритиш учун қанча муддат берилган?",1.0,1.0,1.0
+C,Вилоят ҳудудини режалаштириш схемасини ишлаб чиқиш бўйича буюртмачи топшириғини ким тасдиқлайди?,4.0,4.0,1.0
