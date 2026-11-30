@@ -19,3 +19,10 @@ def test_special_letters():
 def test_apostrophe_variants_and_case():
     assert retrieval_key("oʻ o' o‘ gʻ") == "o o o g"
     assert retrieval_key("UChUN") == "uchun"
+
+
+def test_loanword_rules():
+    assert retrieval_key("сентябрдаги") == "sentabrdagi"
+    assert retrieval_key("Октябр") == "oktabr"
+    assert retrieval_key("бюджети") == "budjeti"
+    assert retrieval_key("коррупция акциядорлик") == "korrupsiya aksiyadorlik"

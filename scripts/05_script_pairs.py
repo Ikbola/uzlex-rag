@@ -64,7 +64,7 @@ for l, c in pairs:
 print("\ntransliterated-Cyrillic tokens found in Latin twin: mean",
       f"{statistics.mean(overlaps):.1%}", "| median", f"{statistics.median(overlaps):.1%}")
 print("most frequent tokens NOT found (debug targets):")
-print(miss.most_common(30))
+print(miss.most_common(60))
 
 print("\n--- 'LexUZ sharhi' notes (600 chars) ---")
 for n in notes[:3] + notes[-2:]:

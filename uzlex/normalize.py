@@ -3,19 +3,27 @@ import re
 
 _APOS = re.compile(r"[ʻʼ'’‘`´ʹ]")
 _E_AFTER = set("аеёиоуўэюяъь")  # "е" after these (or at word start) is "ye"
+
+# Loanwords where official Latin spelling differs from letter-by-letter transliteration.
+# Found empirically from Latin/Cyrillic twin documents (Step 5 mismatch list).
+_LOAN = [("сентябр", "sentabr"), ("октябр", "oktabr"), ("бюджет", "budjet")]
+
 _MAP = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ё": "yo", "ж": "j",
     "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n",
     "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f",
-    "х": "x", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch", "ъ": "'",
+    "х": "x", "ц": "s", "ч": "ch", "ш": "sh", "щ": "shch", "ъ": "'",
     "ь": "", "ы": "i", "э": "e", "ю": "yu", "я": "ya",
     "ў": "o'", "қ": "q", "ғ": "g'", "ҳ": "h",
 }
 
 
 def cyr_to_lat(text: str) -> str:
+    text = text.lower()
+    for src, dst in _LOAN:
+        text = text.replace(src, dst)
     out, prev = [], ""
-    for ch in text.lower():
+    for ch in text:
         if ch == "е":
             out.append("ye" if (not prev.isalpha() or prev in _E_AFTER) else "e")
         else:
