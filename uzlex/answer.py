@@ -39,9 +39,12 @@ def _call(model, system, user):
     """One attempt -> (text, input_tokens, output_tokens)."""
     c = _client()
     if PROVIDER == "anthropic":
-        r = c.messages.create(model=model, max_tokens=800, system=system,
+        r = c.messages.create(model=model, max_tokens=4096, system=system,
                               messages=[{"role": "user", "content": user}])
-        text, tin, tout = r.content[0].text.strip(), r.usage.input_tokens, r.usage.output_tokens
+        blocks = [b.text for b in r.content if getattr(b, "type", "") == "text"]
+        if r.stop_reason == "max_tokens":
+            raise RuntimeError("truncated: max_tokens (thinking used the output budget)")
+        text, tin, tout = "".join(blocks).strip(), r.usage.input_tokens, r.usage.output_tokens
     elif PROVIDER == "gemini":
         from google.genai import types
         r = c.models.generate_content(
