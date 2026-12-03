@@ -111,6 +111,16 @@ def mixed_words(text):
                if re.search("[\u0400-\u04FF]", w) and re.search("[A-Za-z]", w))
 
 
+def _script_line(question):
+    """Tell the model explicitly which script to answer in (decided in code, not guessed by the model)."""
+    import re as _re
+    cyr = len(_re.findall("[\u0400-\u04FF]", question))
+    lat = len(_re.findall("[A-Za-z]", question))
+    name = "Cyrillic" if cyr > lat else "Latin"
+    return (f"\n\nThe question is written in {name} script. Write your entire answer in {name} script only, "
+            "including any glosses or quoted terms; never put letters of the other script inside a word.")
+
+
 def build_prompt(question, sources):
     parts = [f"QUESTION: {question}", "", "SOURCES:"]
     for s in sources:
@@ -129,7 +139,7 @@ class Answerer:
     def answer(self, question):
         cards = self.R.search(question, k=self.n_sources)
         sources = [dict(c, n=i, text=self.R.T[c["key"]]) for i, c in enumerate(cards, 1)]
-        raw, tin, tout, model = _complete(SYSTEM, build_prompt(question, sources))
+        raw, tin, tout, model = _complete(SYSTEM, build_prompt(question, sources) + _script_line(question))
         first, _, body = raw.partition("\n")
         status = "NOT_FOUND" if "NOT_FOUND" in first else ("ANSWERED" if "ANSWERED" in first else "UNPARSED")
         body = body.strip() if status != "UNPARSED" else raw
