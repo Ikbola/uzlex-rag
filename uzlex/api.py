@@ -1,4 +1,5 @@
-import re, threading
+import logging, os, re, threading
+import concurrent.futures as cf
 from contextlib import asynccontextmanager
 import pandas as pd
 from fastapi import FastAPI, Query
@@ -16,7 +17,9 @@ state, lock = {}, threading.Lock()
 @asynccontextmanager
 async def lifespan(app):
     from uzlex.retriever import Retriever
+    from uzlex.answer import Answerer
     state["R"] = Retriever()
+    state["A"] = Answerer(retriever=state["R"])
     keys = pd.read_parquet("data/doc_keys.parquet", columns=["shard", "row", "key"])
     state["key"] = {(s, r): k for s, r, k in keys.itertuples(index=False)}
     yield
@@ -72,3 +75,34 @@ def search(q: str = Query(..., min_length=3), k: int = Query(5, ge=1, le=10)):
     with lock:  # the embedding model is not meant for concurrent calls
         cards = state["R"].search(q, k=50)  # all fused candidates; grouping decides how many documents
     return {"query": q, "notice": NOTICE, "results": group_by_document(cards)[:k]}
+
+
+LLM_TIMEOUT = float(os.environ.get("UZLEX_API_TIMEOUT", "25"))
+POOL = cf.ThreadPoolExecutor(max_workers=2)
+log = logging.getLogger("uvicorn.error")
+
+
+@app.get("/answer")
+def answer(q: str = Query(..., min_length=3), k: int = Query(5, ge=1, le=10)):
+    """Grounded answer with citations; if the model is unavailable, returns the retrieved passages instead."""
+    with lock:  # retrieval only; the lock is released before the slow model call
+        cards = state["R"].search(q, k=50)
+    base = {"query": q, "notice": NOTICE}
+    try:
+        r = POOL.submit(state["A"].answer, q, cards, True).result(timeout=LLM_TIMEOUT)
+    except (Exception, SystemExit) as e:  # 429/503, missing key or model, timeout, ...
+        log.warning("answer model unavailable (%s): %s", type(e).__name__, str(e)[:200])
+        reason = "timeout" if isinstance(e, TimeoutError) else "model_unavailable"
+        return {**base, "mode": "retrieval_only", "reason": reason,
+                "message": ("The answer model is unavailable right now (rate limit, outage, missing key or "
+                            "timeout). No answer was generated; these are the most relevant passages."),
+                "results": group_by_document(cards)[:k]}
+    sources = []
+    for s in r["sources"]:
+        doc_type, title = split_title(s["title"])
+        sources.append(dict(n=s["n"], doc=s["doc"], doc_type=doc_type, title=title, year=s["year"],
+                            script=s["script"], repeal_stub=s["repeal_stub"],
+                            cited=s["n"] in r["cited"], snippet=s["snippet"]))
+    return {**base, "mode": "answer", "status": r["status"], "answer": r["answer"], "cited": r["cited"],
+            "invalid_citations": r["invalid_citations"], "script_warning": r["script_warning"],
+            "model": r["model"].split(" (cached)")[0], "sources": sources}
