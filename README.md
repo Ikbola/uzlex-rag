@@ -11,6 +11,44 @@ Retrieval-first question answering over Uzbek legislation (Lex.uz), working acro
 - `GET /search`: returns documents (not raw chunks), with Latin/Cyrillic twin copies merged, plus year, script, document type and a repeal-stub flag.
 - `GET /answer`: generates a short answer from the top passages with numbered citations. It abstains (`NOT_FOUND`) when the sources do not contain the answer, flags answers that mix scripts inside a word, and falls back to retrieval-only results when the language model is unavailable.
 
+
+## Example
+
+A real run of `scripts/demo.py` against the API. The question is in Cyrillic, every source is a Latin-script document, and the answer comes back in Cyrillic with citations and the source year. (Model: `claude-haiku-5-5`; the answer is one of the 17 saved in the evaluation run.)
+
+```text
+QUESTION: Агар фермер хўжалиги 1997 йилдан кейин рўйхатдан ўтган бўлса, унга харид квотаси белгилашда пахта ва дон ҳажми қайси муддат учун ҳисобга олинади?
+MODE: answer | STATUS: ANSWERED | model: claude-haiku-5-5
+
+ANSWER:
+1997 йилдан кейин ташкил этилган фермер хўжаликлари учун якка тартибдаги харид квотасини ҳисоблашда
+пахта хом ашёси ва дон маҳсулотларининг ўртача йиллик ҳажми сифатида фермер хўжалиги рўйхатдан
+ўтказилган пайтдан бошлаб амалда етиштирилган пахта хом ашёси ва дон маҳсулотларининг ўртача йиллик
+ҳажми қабул қилинади [1].
+
+Бу 2004 йилги манбадаги қоида бўлиб, ҳозирги кунда амалда эканлигини манба тасдиқламайди.
+
+Таққослаш учун: 1997–2001 йилларда ташкил этилган қишлоқ хўжалиги корхоналари учун ўртача ҳажм
+1997–2001 йиллар давридаги маълумотлар асосида олинади [1]. Янгидан ташкил этилаётган фермер
+хўжаликлари учун эса ҳажм экин майдони, шу ерда ташкил этилаётган корхонанинг 1997–2001 йиллардаги
+ўртача йиллик ҳосилдорлиги ва ер сифати (тупроқ бонитети) асосида ҳисобланади [2].
+
+Манбаларда фермер хўжалиги рўйхатдан ўтган пайтдан кейинги аниқ муддат (масалан, неча йиллик давр)
+кўрсатилмаган, шу сабабли бу маълумот етарли эмас [1].
+
+Бу маълумот ахборот учун бўлиб, юридик маслаҳат ҳисобланмайди.
+
+SOURCES (number | year | script | cited | document):
+  [1] 2004 | Latin | cited | Oʻzbekiston Respublikasi Vazirlar Mahkamasining qarori OSIYO TARAQQIYOT BANKI HAMDA XALQAR
+  [2] 2004 | Latin | cited | Oʻzbekiston Respublikasi Vazirlar Mahkamasining qarori OSIYO TARAQQIYOT BANKI HAMDA XALQAR
+  [3] 2004 | Latin | - | Oʻzbekiston Respublikasi Vazirlar Mahkamasining qarori OSIYO TARAQQIYOT BANKI HAMDA XALQAR
+  [4] 2004 | Latin | - | Oʻzbekiston Respublikasi Vazirlar Mahkamasining qarori OSIYO TARAQQIYOT BANKI HAMDA XALQAR
+  [5] 2004 | Latin | - | Oʻzbekiston Respublikasi Vazirlar Mahkamasining qarori OSIYO TARAQQIYOT BANKI HAMDA XALQAR
+  [6] 2004 | Latin | - | Oʻzbekiston Respublikasi Vazirlar Mahkamasining qarori OSIYO TARAQQIYOT BANKI HAMDA XALQAR
+```
+
+The first paragraph gives the rule from the source. The closing paragraph adds a caution that the sources do not give an exact number of years, which is more hedged than needed. This is a single example chosen after reading the answer, so it shows the pipeline working, not how often it does; the evaluation section reports the counts. The answer is a rule from a 2004 document and the system does not know whether it is still in force.
+
 ## Data
 
 Source: the Lex.uz slice of the Ministry Uzbek Language Corpus (`Digitaluz/uzbek-language-corpus`, v1.4, 136 Parquet shards). The whole corpus has 5,637,052 documents and about 6.06 billion words; Lex.uz makes up about 1.1% of the words.
