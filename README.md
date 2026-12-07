@@ -13,7 +13,7 @@ Retrieval-first question answering over Uzbek legislation (Lex.uz), working acro
 
 ## Data
 
-Source: the Lex.uz slice of the Ministry Uzbek Language Corpus (`Digitaluz/uzbek-language-corpus`, v1.4, 136 Parquet shards).
+Source: the Lex.uz slice of the Ministry Uzbek Language Corpus (`Digitaluz/uzbek-language-corpus`, v1.4, 136 Parquet shards). The whole corpus has 5,637,052 documents and about 6.06 billion words; Lex.uz makes up about 1.1% of the words.
 
 After excluding documents by status, repeal stubs, duplicates and privacy-sensitive text (chunks containing a birth date are dropped), the index holds **44,318 documents** split into **350,319 chunks** of 200 words with a stride of 160.
 
@@ -120,3 +120,50 @@ By bucket (answer-based, 12 questions each, found at rank 1 / within the top 10)
 ## Possible next steps
 
 Cross-encoder reranking, a stronger multilingual embedding model, different chunk sizes, version-aware ranking, source links, and a held-out evaluation set built by a second reviewer. A web interface is out of scope for this project.
+
+## Run it yourself
+
+Python 3.13. The corpus is downloaded from Hugging Face by the build scripts, so they need internet access. The index is not in the repository (`data/` is ignored), so build it first.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export PYTHONPATH=.
+
+# 1. Build the data, in this order (each step reads the previous steps' files in data/)
+python scripts/00_build_metadata_index.py   # corpus metadata + shard list
+python scripts/02_fetch_lex_texts.py        # full text of the Lex.uz slice -> data/lex_texts.jsonl
+python scripts/03_inspect_texts.py          # per-document features -> data/lex_features.parquet
+python scripts/04_flag_and_chunk.py         # chunks -> data/chunks.parquet
+python scripts/08_doc_flags.py              # per-document flags -> data/doc_flags.parquet
+python scripts/09_build_index_chunks.py     # exclusions applied -> data/index_chunks.parquet
+python scripts/10a_doc_keys.py              # twin keys -> data/doc_keys.parquet
+
+# 2. Serve the API (BM25 counts and embeddings are built on first use and cached in data/)
+uvicorn uzlex.api:app --port 8000
+curl -s --get --data-urlencode "q=Yer solig'i stavkalari qanday belgilanadi?" http://127.0.0.1:8000/search
+```
+
+`/search` needs no API key. `/answer` calls a language model, chosen with environment variables:
+
+| variable | meaning |
+|---|---|
+| `UZLEX_PROVIDER` | `anthropic`, `gemini` or `openai` (any OpenAI-compatible endpoint) |
+| `UZLEX_MODEL` | model name at that provider |
+| `UZLEX_FALLBACKS` | optional comma-separated fallback models (used by the evaluation script, not by the API) |
+| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | key for the chosen provider |
+| `UZLEX_BASE_URL`, `UZLEX_API_KEY` | for an OpenAI-compatible provider |
+| `UZLEX_API_TIMEOUT` | seconds the API waits for the model (default 25) |
+
+Without a working model, `/answer` returns the retrieved passages with `"mode": "retrieval_only"` and a message, instead of failing. Answers are cached in `data/answer_cache.jsonl`.
+
+```bash
+# Example: answers from a hosted model
+export UZLEX_PROVIDER=anthropic UZLEX_MODEL="claude-haiku-5-5" ANTHROPIC_API_KEY="..."
+uvicorn uzlex.api:app --port 8000
+curl -s --get --data-urlencode "q=Doktorlik dissertatsiyasi avtoreferatiga ilova qilinadigan qisqacha ma'lumotnomada nimalar ko'rsatiladi?" http://127.0.0.1:8000/answer
+```
+
+**Evaluation.** `results/eval_questions.csv` (36 questions with gold passages and answer phrases) is in the repository. The experiment scripts `11c`, `11e` and `12b` write `results/baseline_*.csv`, `scripts/15a_results_tables.py` turns those into the tables above, and `scripts/13c_answer_eval.py` runs the answer-layer evaluation (it calls the model chosen by the variables above, so it costs money with a paid provider). Each script's header says what it does. Tests: `python -m pytest`.
+
+**Reproducibility status.** `scripts/00_build_metadata_index.py` was re-run and reproduced the metadata file exactly (5,637,052 documents) against the dataset's current main branch; the scripts do not pin a dataset revision. The remaining build steps and the experiment scripts produced the data and results reported here but have not been re-run from a clean clone.
