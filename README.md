@@ -166,4 +166,25 @@ curl -s --get --data-urlencode "q=Doktorlik dissertatsiyasi avtoreferatiga ilova
 
 **Evaluation.** `results/eval_questions.csv` (36 questions with gold passages and answer phrases) is in the repository. The experiment scripts `11c`, `11e` and `12b` write `results/baseline_*.csv`, `scripts/15a_results_tables.py` turns those into the tables above, and `scripts/13c_answer_eval.py` runs the answer-layer evaluation (it calls the model chosen by the variables above, so it costs money with a paid provider). Each script's header says what it does. Tests: `python -m pytest`.
 
-**Reproducibility status.** Tested from a fresh clone with a new virtual environment built from `requirements.txt`: the 6 tests pass, `scripts/00_build_metadata_index.py` reproduces the metadata file exactly (5,637,052 documents; about 9 minutes, almost all of it network time) against the dataset's current main branch, and the API refuses to start without the index and says what to build. The scripts do not pin a dataset revision. Build steps `02` to `10a` and the experiment scripts produced the data and results reported here but have not been re-run from a clean clone.
+**Reproducibility status.** `scripts/00_build_metadata_index.py` was re-run and reproduced the metadata file exactly (5,637,052 documents) against the dataset's current main branch; the scripts do not pin a dataset revision. The remaining build steps and the experiment scripts produced the data and results reported here but have not been re-run from a clean clone.
+
+## Retrospective
+
+**Skills I gained**
+
+- **Evaluating before tuning.** I built the evaluation set before choosing a retrieval method, with questions in three script combinations and a check that rejected questions copying phrases from their passage. I started with a document-level metric and found it too generous, because it counted right-document-wrong-chunk results as hits, so I added an answer-based metric that checks the chunk a language model would actually read.
+- **Cross-script retrieval.** Uzbek is written in two scripts, and I built a normalization layer so that a Cyrillic question can find a Latin passage. An ablation showed that normalization mattered more than any other choice: dense retrieval on raw text missed the answer in cross-script questions, and on normalized text it found it.
+- **Classical and neural retrieval together.** BM25 with prefix stemming for suffix-heavy morphology, `multilingual-e5-base` reranking, and reciprocal rank fusion, with recall-at-k analysis to decide where the pipeline loses answers.
+- **Grounded generation.** Prompts that require citations and abstention, control questions the corpus cannot answer, automatic checks for invalid citations and mixed-script words, one corrective retry, and a provider-switchable client with a disk cache.
+- **Building a service that degrades gracefully.** A FastAPI service that shares one loaded model safely, merges Latin and Cyrillic twin documents, times out slow model calls and returns retrieval-only results when the model is unavailable.
+- **Engineering habits.** One commit per step, pinned requirements, a re-run check of the first build step, and keeping API keys out of the repository (I searched the full git history to confirm it).
+- **Reporting honestly.** Every number in the README comes from a file in `results/`, and the limitations section says what the evidence can and cannot show.
+
+**Gaps that remain**
+
+- **Statistics.** The evaluation has 36 retrieval questions and 12 answer questions, with no confidence intervals. The prefix length and the prompt were tuned on the same questions that are reported, so the numbers are development results, not a held-out test.
+- **A second reviewer.** An LLM drafted the questions and I was the only human reviewer. An independent annotator would make the evaluation much stronger.
+- **Legal-text versions.** The corpus has several versions of many rules, and the system cannot tell which applies. One answer was faithful to its source but not the intended one. Version-aware ranking is the biggest gap between this and a tool someone could rely on.
+- **Retrieval ceiling.** In 2 of 12 answer questions the evidence was missing from the 6 chunks the model saw. I did not try cross-encoder reranking, other chunk sizes or a stronger embedding model, and I used the embedding model as it comes, without fine-tuning.
+- **Answer quality measurement.** The main check is whether a gold phrase appears in the cited source, which shows grounding but not correctness. I checked only the flagged answers by hand.
+- **Deployment.** The service is not hosted, has no authentication, rate limiting or monitoring, and handles one retrieval at a time. There is a single test file, and most of the build steps have not been re-run from a clean clone.
