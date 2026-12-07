@@ -166,7 +166,7 @@ curl -s --get --data-urlencode "q=Doktorlik dissertatsiyasi avtoreferatiga ilova
 
 **Evaluation.** `results/eval_questions.csv` (36 questions with gold passages and answer phrases) is in the repository. The experiment scripts `11c`, `11e` and `12b` write `results/baseline_*.csv`, `scripts/15a_results_tables.py` turns those into the tables above, and `scripts/13c_answer_eval.py` runs the answer-layer evaluation (it calls the model chosen by the variables above, so it costs money with a paid provider). Each script's header says what it does. Tests: `python -m pytest`.
 
-**Reproducibility status.** `scripts/00_build_metadata_index.py` was re-run and reproduced the metadata file exactly (5,637,052 documents) against the dataset's current main branch; the scripts do not pin a dataset revision. The remaining build steps and the experiment scripts produced the data and results reported here but have not been re-run from a clean clone.
+**Reproducibility status.** Tested from a fresh clone with a new virtual environment built from `requirements.txt`: the 6 tests pass, `scripts/00_build_metadata_index.py` reproduces the metadata file exactly (5,637,052 documents; about 9 minutes, almost all of it network time) against the dataset's current main branch, and the API refuses to start without the index and says what to build. The scripts do not pin a dataset revision. Build steps `02` to `10a` and the experiment scripts produced the data and results reported here but have not been re-run from a clean clone.
 
 ## Retrospective
 
