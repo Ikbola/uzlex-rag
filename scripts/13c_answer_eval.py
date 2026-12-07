@@ -39,7 +39,7 @@ for i, (kind, bucket, question, phrase) in enumerate(rows, 1):
     out.append(dict(
         kind=kind, bucket=bucket, question=question, status=r["status"], model=r["model"],
         cited=str(r["cited"]), has_citation=bool(r["cited"]), invalid_cites=len(r["invalid_citations"]),
-        mixed_words=r["mixed_script_words"],
+        mixed_words=r["mixed_script_words"], retried=r["retried"], script_warning=r["script_warning"],
         script_ok=script_of(question) == script_of(r["answer"]),
         phrase_in_sources=None if phrase is None else any(has_answer(t, phrase) for t in all_txt),
         phrase_in_cited=None if phrase is None else any(has_answer(t, phrase) for t in cited_txt),
