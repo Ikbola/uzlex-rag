@@ -119,7 +119,7 @@ def _script_line(question):
     lat = len(_re.findall("[A-Za-z]", question))
     name = "Cyrillic" if cyr > lat else "Latin"
     return (f"\n\nThe question is written in {name} script. Write your entire answer in {name} script only, "
-            "including any glosses or quoted terms; never put letters of the other script inside a word.")
+            "including any glosses or quoted terms; never put letters of the other script inside a word. Every word, including ordinary words that appear in the sources in the other script, must be written in that script.")
 
 
 def _mixed_list(text):
@@ -127,6 +127,15 @@ def _mixed_list(text):
     import re as _re
     return [w for w in _re.findall(r"\w+", text)
             if _re.search("[\u0400-\u04FF]", w) and _re.search("[A-Za-z]", w)]
+
+
+def _foreign_list(text, question):
+    """Words written in the wrong script for this question, including whole foreign-script words.
+    All-caps abbreviations (LBH, DUK) are allowed."""
+    import re as _re
+    cyr_q = len(_re.findall("[\u0400-\u04FF]", question)) > len(_re.findall("[A-Za-z]", question))
+    pat = "[A-Za-z]" if cyr_q else "[\u0400-\u04FF]"
+    return [w for w in _re.findall(r"\w+", text) if _re.search(pat, w) and not (len(w) >= 2 and w.isupper())]
 
 
 def build_prompt(question, sources):
@@ -149,22 +158,22 @@ class Answerer:
         sources = [dict(c, n=i, text=self.R.T[c["key"]]) for i, c in enumerate(cards, 1)]
         user = build_prompt(question, sources) + _script_line(question)
         raw, tin, tout, model = _complete(SYSTEM, user, fast)
-        bad, retried = _mixed_list(raw), False
+        bad, retried = _foreign_list(raw, question), False
         if bad and not fast:  # one corrective retry; keep whichever answer has fewer mixed-script words
             retried = True
-            fix = (f"\n\nPREVIOUS ANSWER:\n{raw}\n\nThe previous answer put letters of both scripts inside "
+            fix = (f"\n\nPREVIOUS ANSWER:\n{raw}\n\nThe previous answer used the wrong script (or mixed scripts) in "
                    f"these words: {', '.join(bad)}. Write the answer again (same format, STATUS line first), "
-                   "with every word written fully in one script.")
+                   "with every word written in the question's script.")
             raw2, tin2, tout2, model2 = _complete(SYSTEM, user + fix)
             tin, tout = tin + tin2, tout + tout2
-            if len(_mixed_list(raw2)) < len(bad):
+            if len(_foreign_list(raw2, question)) < len(bad):
                 raw, model = raw2, model2
         first, _, body = raw.partition("\n")
         status = "NOT_FOUND" if "NOT_FOUND" in first else ("ANSWERED" if "ANSWERED" in first else "UNPARSED")
         body = body.strip() if status != "UNPARSED" else raw
         cited = sorted({int(x) for grp in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", body)
                         for x in re.split(r"\s*,\s*", grp)})
-        return dict(retried=retried, script_warning=bool(_mixed_list(raw)), question=question, status=status, answer=body, cited=cited,
+        return dict(retried=retried, script_warning=bool(_foreign_list(raw, question)), question=question, status=status, answer=body, cited=cited,
                     invalid_citations=[n for n in cited if not 1 <= n <= len(sources)],
                     sources=sources, tokens=(tin, tout), model=model,
                     mixed_script_words=mixed_words(body))
