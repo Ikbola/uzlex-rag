@@ -1,5 +1,6 @@
 # Copied unchanged from the uzcorpus-audit project (scripts/03_build_metadata_index.py).
 """Read ONLY metadata columns from every shard (no text) and save one index."""
+import os
 import pyarrow as pa
 import pyarrow.parquet as pq
 from huggingface_hub import HfApi, HfFileSystem
@@ -7,6 +8,9 @@ from huggingface_hub import HfApi, HfFileSystem
 REPO = "Digitaluz/uzbek-language-corpus"
 COLS = ["source", "domain", "register", "script",
         "format_origin", "publication_year", "word_count"]
+
+os.makedirs("data", exist_ok=True)
+os.makedirs("results", exist_ok=True)
 
 files = sorted(
     f for f in HfApi().list_repo_files(REPO, repo_type="dataset")

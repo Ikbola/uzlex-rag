@@ -16,6 +16,10 @@ state, lock = {}, threading.Lock()
 
 @asynccontextmanager
 async def lifespan(app):
+    missing = [p for p in ("data/index_chunks.parquet", "data/doc_keys.parquet") if not os.path.exists(p)]
+    if missing:
+        raise RuntimeError(f"Missing data files: {', '.join(missing)}. "
+                           "Build the index first (see 'Run it yourself' in README.md).")
     from uzlex.retriever import Retriever
     from uzlex.answer import Answerer
     state["R"] = Retriever()
