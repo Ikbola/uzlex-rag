@@ -80,3 +80,43 @@ By bucket (answer-based, 12 questions each, found at rank 1 / within the top 10)
 - **Strict is more generous than answer-based.** For whole-word BM25 at rank 10 it counts 34 questions, against 28 for answer-based, because it rewards finding the right document even when the returned chunk does not contain the answer.
 
 **Caveat on sample size.** With 36 questions, one question is about 3 percentage points overall and about 8 within a bucket. Differences of one to three questions are suggestive, not conclusive.
+
+## Answer layer evaluation
+
+**Setup.** A sample of 12 eval questions (the first four of each bucket in `results/eval_questions.csv`) plus 5 control questions the corpus cannot answer (four in Latin, one in Cyrillic: the highest peak of Uzbekistan, bitcoin tax in 2030, a metro ticket price, property rights on Mars). The evaluation used `claude-haiku-5-5`. The free Gemini tier (`gemini-4-hydrogen`) could not finish a run: 17 questions ended in rate-limit and overload errors (HTTP 429 and 503), so the pipeline supports several providers and the evaluation used one reliable paid model. Per-answer results are in `results/answers_eval.csv`; the script is `scripts/13c_answer_eval.py`.
+
+**Automatic checks per answer:** status (`ANSWERED` or `NOT_FOUND`), presence and validity of `[n]` citations, whether the answer is in the same script as the question, whether any word mixes Cyrillic and Latin letters, and whether the gold phrase appears in the 6 sources given to the model and in the sources the answer cites.
+
+| check (final run) | result |
+|---|---|
+| eval questions answered / `NOT_FOUND` | 11 / 1 (of 12) |
+| gold phrase present in the 6 sources the model saw | 10 of 12 |
+| answered, and a cited chunk contains the gold phrase | 10 of 11 |
+| answered although no source contained the gold phrase | 1 |
+| answers with a citation / invalid citation numbers | 11 of 11 / 0 |
+| answer script matches question script | 12 of 12 |
+| answers with a word mixing both scripts | 0 |
+| control questions correctly answered `NOT_FOUND` | 5 of 5 |
+
+**How the final prompt came about.** The first full run had one Cyrillic question answered in Latin and one answer containing words that mix both scripts (for example a Cyrillic word ending in Latin letters). The first problem was fixed by detecting the question's script in code and stating it in the prompt. For the second, the pipeline now checks for mixed-script words and retries once, and the API reports a `script_warning` if any remain. The results file does not record whether the retry fired, so the zero in the table cannot be credited to it. A rule against inventing expansions of abbreviations was added after one answer did so. The prompt was changed after looking at failures on these same 12 questions, so the numbers describe the tuned pipeline on its development sample, not a held-out test.
+
+**Failures, in detail.**
+- *One answer faithful to a source, but not the intended one.* For a question about how many working days a review takes, the model answered 20, citing a 2025 decree whose stage table does say 20 days for that step. The question had been drawn from a passage that says 25. The model quoted a real document correctly, but it was not the passage the question came from, and the system gave no warning that other versions or documents may say something different.
+- *One correct abstention caused by retrieval.* For a question about who may initiate a border checkpoint, the gold passage was not among the 6 chunks given to the model. The model said the sources do not name the initiators, which was true of what it saw.
+- *Citations on abstentions.* On `NOT_FOUND` answers the model cites sources to explain what each one covers, so a citation there means "mentioned", not "supports a claim". Citations should be presented as evidence only when the status is `ANSWERED`.
+
+**What was and was not checked by hand.** The three answers flagged by the automatic checks were compared with their gold passages by the author. The remaining answers were checked only by the automatic phrase test, which shows that the evidence was present and cited. It cannot show that an answer is correct.
+
+## Limitations
+
+- **Snapshot, not law.** The index is a fixed snapshot. Nothing here says whether a rule is currently in force, partial repeals and later amendments are not tracked, and the marker that Lex.uz uses for older editions ("Oldingi tahrirga qarang", "see the previous edition") is not interpreted. Not legal advice.
+- **Several versions of the same rule.** The corpus contains multiple versions and near-duplicates of many rules. The sources shown to the model carry their year and the prompt asks for it to be mentioned, but nothing ranks by version. In a spot check, one answer combined provisions from documents of four different years.
+- **Small, LLM-drafted evaluation.** 36 retrieval questions (12 per bucket) and 17 answer questions. The questions were drafted by an LLM and reviewed by the author. One question is about 3 points overall and about 8 within a bucket. The prefix length (7) was selected on the same questions that are reported, and there is no held-out set.
+- **Source text quality.** Some words in the corpus are glued together, and tables in the original documents are flattened into running text, which makes numeric answers from tabular sources error-prone. Glued words appear in the sources and sometimes in answers.
+- **Twin detection.** Latin and Cyrillic copies are linked by a hash of the first 25 normalized tokens, so twins with a page header in front are missed and can appear as two results.
+- **One answer model evaluated.** Results are for one model on one day. LLM output varies between runs, and a fallback model that was tried earlier ignored the script instruction, which is why script handling is now decided in code.
+- **No source links.** The corpus does not include URLs, so answers cite a document identifier and year, not a Lex.uz link.
+
+## Possible next steps
+
+Cross-encoder reranking, a stronger multilingual embedding model, different chunk sizes, version-aware ranking, source links, and a held-out evaluation set built by a second reviewer. A web interface is out of scope for this project.
